@@ -1,0 +1,70 @@
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# 1. Excel dosyasından veriyi oku
+df = pd.read_excel("calibrated_freight_master_output.xlsx")
+
+# 2. Grafik verilerini hazırla
+categories = ["Estimated Navlun", "Volatility Buffer (±30%)"]
+min_values = [
+    df["final_navlun_min"].values[0],
+    df["volatility_band_min"].values[0],
+]
+max_values = [
+    df["final_navlun_max"].values[0],
+    df["volatility_band_max"].values[0],
+]
+spreads = [max_val - min_val for min_val, max_val in zip(min_values, max_values)]
+
+# 3. Grafik boyutunu ve stilini ayarla
+plt.figure(figsize=(9, 5))
+plt.style.use("seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default")
+
+# Yatay bar aralığı grafiği (Error bar mantığıyla min-max aralığı)
+bars = plt.barh(
+    categories,
+    spreads,
+    left=min_values,
+    color=["#1f77b4", "#ff7f0e"],
+    alpha=0.8,
+    edgecolor="black",
+    height=0.4,
+)
+
+# Değerleri barların üzerine yazdır
+for i, (min_val, max_val) in enumerate(zip(min_values, max_values)):
+    plt.text(
+        min_val - (max_val - min_val) * 0.05,
+        i,
+        f"{min_val:.0f} EUR",
+        va="center",
+        ha="right",
+        fontweight="bold",
+        color="#333333",
+    )
+    plt.text(
+        max_val + (max_val - min_val) * 0.05,
+        i,
+        f"{max_val:.0f} EUR",
+        va="center",
+        ha="left",
+        fontweight="bold",
+        color="#333333",
+    )
+
+# Başlık ve Etiketler
+plt.title(
+    f"İskenderun -> Hamburg (LTL) Navlun ve Volatilite Dağılımı\nChargeable Weight: {df['chargeable_weight_kg'].values[0]} kg",
+    fontsize=12,
+    fontweight="bold",
+    pad=15,
+)
+plt.xlabel("Maliyet (EUR)", fontsize=10, fontweight="bold")
+plt.xlim(
+    min(min_values) * 0.7, max(max_values) * 1.15
+)  # Eksen boşluklarını ayarla
+plt.tight_layout()
+
+# 4. Grafiği kaydet ve göster
+plt.savefig("freight_cost_analysis.png", dpi=300)
+plt.show()
