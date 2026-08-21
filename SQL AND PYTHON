@@ -131,6 +131,8 @@ cursor.execute(
 
 conn.close()
 
+
+
 ==================================================
      CALIBRATED DYNAMIC FREIGHT PRICING ENGINE     
 ==================================================
@@ -139,3 +141,4 @@ Chargeable Weight: 4500.0 kg
 Estimated Navlun: 648 – 1575 EUR
 Volatility Buffer Band (±30%): 454 – 2047 EUR
 ==================================================
+
